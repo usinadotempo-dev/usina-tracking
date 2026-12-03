@@ -94,20 +94,21 @@
 
   /* ===== CENA: frase que acende palavra por palavra ===== */
   .scene{position:relative}
-  .sticky{position:sticky;top:0;height:100vh;display:flex;align-items:center;overflow:hidden;padding-top:60px}
+  /* Cena presa na tela. "safe": se o conteúdo não couber, sobra para baixo — nunca corta o topo. */
+  .sticky{position:sticky;top:0;height:100vh;display:flex;align-items:safe center;overflow:hidden;padding:60px 0 20px}
   .words{height:260vh}
-  .words .statement{font-size:clamp(28px,4vw,54px);font-family:"Geist";font-weight:600;letter-spacing:-.03em;line-height:1.12;max-width:21ch}
+  .words .statement{font-size:clamp(26px,min(4vw,7.5vh),54px);font-family:"Geist";font-weight:600;letter-spacing:-.03em;line-height:1.12;max-width:21ch}
   .words .statement .w{color:#2a2b30;transition:color .25s}
   .words .statement .w.on{color:var(--tx)}
   .words .statement .w.on.hot{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 
   /* ===== CENA: medição ===== */
   .measure{height:280vh}
-  .measure .sticky{flex-direction:column;justify-content:center;text-align:center}
-  .measure .label-sm{font-size:15px;color:var(--tx-2);margin-bottom:14px}
-  .clock{font-family:"Geist";font-weight:700;font-size:clamp(64px,10vw,136px);letter-spacing:-.05em;line-height:.95;font-variant-numeric:tabular-nums}
-  .measure .bars{width:min(680px,100%);margin:48px auto 0;text-align:left}
-  .mbar{margin:18px 0}
+  .measure .sticky{flex-direction:column;justify-content:safe center;text-align:center}
+  .measure .label-sm{font-size:15px;color:var(--tx-2);margin-bottom:min(14px,1.5vh)}
+  .clock{font-family:"Geist";font-weight:700;font-size:clamp(56px,min(10vw,17vh),136px);letter-spacing:-.05em;line-height:.95;font-variant-numeric:tabular-nums}
+  .measure .bars{width:min(680px,100%);margin:min(48px,5vh) auto 0;text-align:left}
+  .mbar{margin:min(18px,2vh) 0}
   .mbar .row{display:flex;justify-content:space-between;font-size:15px;color:var(--tx-2);margin-bottom:8px}
   .mbar .row b{color:var(--tx);font-family:"Geist Mono";font-size:14px}
   .track{height:14px;border-radius:999px;background:#17181d;display:flex;overflow:hidden}
@@ -115,26 +116,28 @@
   .t-before{background:#5b5d66}
   .t-ai{background:var(--amber)}
   .t-check{background:var(--teal)}
-  .measure .foot{margin-top:30px;color:var(--tx-3);font-size:15px}
+  .measure .foot{margin-top:min(30px,3vh);color:var(--tx-3);font-size:15px}
 
   /* ===== serviços: trilho horizontal ===== */
   .services{height:420vh}
-  .services .sticky{flex-direction:column;justify-content:center;align-items:stretch}
-  .services .head{padding:0 var(--edge);margin-bottom:52px}
+  .services .sticky{flex-direction:column;justify-content:safe center;align-items:stretch}
+  .services .head{padding:0 var(--edge);margin-bottom:min(52px,5vh)}
+  .services .head .h2{font-size:clamp(26px,min(3.9vw,6.8vh),52px)}
+  .services .head .kicker{display:block;margin-bottom:min(16px,1.6vh)!important}
   .rail{display:flex;gap:26px;padding:0 var(--edge);will-change:transform}
   .card3d{perspective:1100px;flex:none}
-  .svc{width:min(380px,78vw);height:420px;border-radius:var(--r);padding:40px;background:linear-gradient(160deg,#17181d 0%,#0d0e12 100%);border:1px solid var(--line);display:flex;flex-direction:column;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.8,.2,1),border-color .3s;position:relative;overflow:hidden}
+  .svc{width:min(380px,78vw);height:min(420px,max(300px,54vh));border-radius:var(--r);padding:min(40px,4.5vh) 36px;background:linear-gradient(160deg,#17181d 0%,#0d0e12 100%);border:1px solid var(--line);display:flex;flex-direction:column;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.8,.2,1),border-color .3s;position:relative;overflow:hidden}
   .svc::before{content:"";position:absolute;inset:-1px;border-radius:inherit;background:radial-gradient(420px 260px at var(--mx,50%) var(--my,0%),rgba(245,168,42,.16),transparent 60%);opacity:0;transition:opacity .3s;pointer-events:none}
   .svc:hover::before{opacity:1}
   .svc:hover{border-color:var(--line-2)}
   .svc .n{font-family:"Geist Mono";font-size:13px;color:var(--tx-3)}
-  .svc .orb{width:52px;height:52px;border-radius:16px;margin:24px 0 24px;transform:translateZ(40px);box-shadow:0 20px 40px rgba(0,0,0,.4)}
+  .svc .orb{width:min(52px,6vh);height:min(52px,6vh);border-radius:16px;margin:min(24px,2.6vh) 0;transform:translateZ(40px);box-shadow:0 20px 40px rgba(0,0,0,.4)}
   .svc h3{font-size:23px;line-height:1.15;letter-spacing:-.025em;transform:translateZ(30px)}
   .svc p{color:var(--tx-2);font-size:15.5px;margin-top:14px;flex:1;transform:translateZ(18px)}
   .svc .go{margin-top:20px;font-weight:600;font-size:15px;color:var(--tx);background:none;border:0;cursor:pointer;font-family:inherit;text-align:left;padding:0;display:inline-flex;gap:8px;align-items:center;transform:translateZ(24px)}
   .svc .go span{transition:transform .25s}
   .svc .go:hover span{transform:translateX(5px)}
-  .progress{height:2px;background:var(--line);margin:52px var(--edge) 0;border-radius:2px;overflow:hidden}
+  .progress{height:2px;background:var(--line);margin:min(52px,5vh) var(--edge) 0;border-radius:2px;overflow:hidden}
   .progress i{display:block;height:100%;width:0;background:var(--grad)}
 
   /* ===== método: cartões 3D ===== */
@@ -195,8 +198,7 @@
   .chip{font-size:13.5px;padding:8px 14px;border-radius:999px;border:1px solid var(--line-2);color:var(--tx-2)}
 
   /* ===== Nexpra: mascaramento ao vivo ===== */
-  .nexpra{height:260vh}
-  .nexpra .sticky{align-items:center}
+  .nexpra{padding:170px 0}
   .nx-grid{display:grid;grid-template-columns:1fr 1fr;gap:90px;align-items:center;width:100%}
   .doc{border-radius:var(--r);background:#0c0d11;border:1px solid var(--line-2);padding:38px;font-family:"Geist Mono",monospace;font-size:clamp(12.5px,1vw,14.5px);line-height:2.05;color:#d2d2d7;box-shadow:0 50px 100px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.02) inset;transform:perspective(1400px) rotateY(-10deg) rotateX(4deg);transition:transform .6s}
   .doc:hover{transform:perspective(1400px) rotateY(-3deg) rotateX(1deg)}
@@ -345,8 +347,7 @@
     .mentor{padding:120px 0 110px}
     .fan{grid-template-columns:1fr;max-width:520px;margin-left:auto;margin-right:auto;perspective:none}
     .fan .fmt{transform:none!important;opacity:1!important}
-    .nexpra{height:auto}
-    .nexpra .sticky{position:relative;height:auto;padding:110px 0}
+    .nexpra{padding:120px 0}
     .doc{transform:none}
   }
   @media (max-width:620px){
@@ -360,6 +361,14 @@
     .form{padding:26px}
     .words{height:200vh}
     .measure{height:220vh}
+  }
+  /* telas baixas (notebook com zoom): cartões de serviço mais compactos */
+  @media (min-width:981px) and (max-height:720px){
+    .svc .orb{display:none}
+    .svc .n{margin-bottom:14px}
+    .svc p{font-size:14.5px;margin-top:10px}
+    .svc h3{font-size:21px}
+    .clock{font-size:clamp(52px,15vh,110px)}
   }
   @media (prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
@@ -605,9 +614,9 @@
 </section>
 
 <!-- NEXPRA: mascaramento ao vivo -->
-<section class="scene nexpra" id="nexpra" data-scene="mask">
-  <div class="sticky"><div class="wrap nx-grid">
-    <div class="doc" aria-label="Demonstração com dados fictícios">
+<section class="nexpra" id="nexpra">
+  <div class="wrap nx-grid">
+    <div class="doc" id="nxDoc" aria-label="Demonstração com dados fictícios">
       <div class="bar-top"><i></i><i></i><i></i></div>
       Requerente: <span class="pii"><span class="real">Maria da Silva Souza</span><span class="tok">[PESSOA_1]</span></span><br>
       CPF: <span class="pii"><span class="real">123.456.789-00</span><span class="tok">[CPF_1]</span></span><br>
@@ -628,7 +637,7 @@
       </ul>
       <p style="margin-top:26px"><a class="link" href="https://nexpra.com.br" target="_blank" rel="noopener">Conhecer o Nexpra ↗</a></p>
     </div>
-  </div></div>
+  </div>
 </section>
 
 <!-- USINA TRACKING -->
@@ -962,7 +971,7 @@
     } else { rail.style.transform = ""; }
 
     /* Nexpra: mascara um dado por vez */
-    var np = REDUCE ? 1 : (isDesktop() ? sceneP($("nexpra")) : viewP($("nexpra")));
+    var np = REDUCE ? 1 : viewP($("nxDoc"));
     var nm = 0;
     piis.forEach(function(p, i){ var on = np > .18 + i * .17; p.classList.toggle("masked", on); if (on) nm++; });
     nxStatus.textContent = nm === piis.length ? "4 dados protegidos · pronto para enviar à IA" : nm ? "Mascarando… " + nm + " de " + piis.length : "Dados fictícios · lendo documento…";
