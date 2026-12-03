@@ -19,6 +19,7 @@ const PUBLIC_ENTRIES = [
   'lp',
   'examples',
   'marketing/lp-usina-tracking',
+  'marketing/site-usina',
 ];
 
 for (const entry of PUBLIC_ENTRIES) {

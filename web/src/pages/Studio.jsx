@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { api } from '../lib/api.js';
+import { api, upload, ApiError } from '../lib/api.js';
 import { useAuth } from '../lib/auth.jsx';
 import { Alert } from '../components/AuthCard.jsx';
 
@@ -11,6 +11,28 @@ const STATUS = { ideia: 'Ideia', roteiro: 'Roteiro', embalagem: 'Embalagem', pro
 const PLATFORM = { youtube: 'YouTube', instagram: 'Instagram', both: 'YouTube + Instagram' };
 const FORMAT = { long: 'Longo', short: 'Curto (Shorts/Reels)' };
 const when = (u) => (u ? new Date(u * 1000).toLocaleDateString('pt-BR') : '');
+const whenFull = (u) => (u ? new Date(u * 1000).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '');
+const brl = (v) => (v ?? 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+const YT_RESULT = {
+  ok: { kind: 'ok', text: 'Canal do YouTube conectado.' },
+  cancelado: { kind: 'error', text: 'Conexão com o YouTube cancelada.' },
+  expirado: { kind: 'error', text: 'A conexão demorou demais. Tente de novo.' },
+  sessao: { kind: 'error', text: 'Entre no app com o mesmo usuário e tente de novo.' },
+  'sem-permissao': { kind: 'error', text: 'O Google não liberou o acesso contínuo. Tente de novo e aceite todas as permissões.' },
+  erro: { kind: 'error', text: 'Não foi possível conectar o canal. Tente de novo.' },
+};
+
+const PUB_STATUS = {
+  scheduled: 'Agendado', running: 'Enviando…', processing: 'Processando na Meta', waiting: 'Enviado; o YouTube publica no horário',
+  published: 'Publicado', failed: 'Falhou', canceled: 'Cancelado',
+};
+
+const toLocalInput = (d) => {
+  const x = new Date(d);
+  x.setMinutes(x.getMinutes() - x.getTimezoneOffset());
+  return x.toISOString().slice(0, 16);
+};
 
 function Copy({ text, label = 'Copiar' }) {
   const [ok, setOk] = useState(false);
@@ -27,16 +49,17 @@ export default function Studio() {
   const [params, setParams] = useSearchParams();
   const wsId = params.get('workspace') || workspaces[0]?.id || '';
   const videoId = params.get('video');
-  const [tab, setTab] = useState('videos');
+  const ytResult = params.get('youtube');
+  const [tab, setTab] = useState(ytResult ? 'base' : 'videos');
   const [data, setData] = useState(null);
-  const [msg, setMsg] = useState(null);
+  const [msg, setMsg] = useState(ytResult ? YT_RESULT[ytResult] || null : null);
 
   async function load() {
     if (!wsId) return;
     try { setData(await api('GET', `/portal/studio?workspace=${encodeURIComponent(wsId)}`)); }
     catch (e) { setMsg({ kind: 'error', text: e.message }); }
   }
-  useEffect(() => { setData(null); setMsg(null); load(); }, [wsId]);
+  useEffect(() => { setData(null); if (!ytResult) setMsg(null); load(); }, [wsId]);
 
   if (!workspaces.length) {
     return <div className="card p-10 text-center text-sm text-muted">Nenhum workspace liberado para o seu usuário.</div>;
@@ -44,7 +67,8 @@ export default function Studio() {
   const openVideo = (id) => setParams(id ? { workspace: wsId, video: id } : { workspace: wsId });
 
   if (videoId && data) {
-    return <VideoView id={videoId} canManage={data.can_manage} usage={data.usage} onBack={() => { openVideo(null); load(); }} />;
+    return <VideoView id={videoId} canManage={data.can_manage} usage={data.usage} channels={data.channels}
+      onBack={() => { openVideo(null); load(); }} />;
   }
 
   return (
@@ -61,7 +85,7 @@ export default function Studio() {
             </select>
           )}
           <div className="flex rounded-lg border border-line bg-white p-0.5 text-sm">
-            {[['videos', 'Vídeos'], ['base', 'Base e voz']].map(([k, l]) => (
+            {[['videos', 'Vídeos'], ['base', 'Base, voz e canais']].map(([k, l]) => (
               <button key={k} type="button" onClick={() => setTab(k)}
                 className={`rounded-md px-3 py-1.5 ${tab === k ? 'bg-navy text-white' : 'text-muted hover:text-navy'}`}>{l}</button>
             ))}
@@ -150,8 +174,13 @@ function Videos({ wsId, data, onOpen, onNeedBase }) {
                     <p className="truncate font-medium text-navy">{v.topic}</p>
                     <p className="text-xs text-muted">{PLATFORM[v.platform]} · {FORMAT[v.format]} · {when(v.updated_at)}</p>
                   </div>
-                  <div className="flex items-center gap-3 text-xs">
-                    {v.clicks > 0 && <span className="text-muted">{v.clicks} clique(s) no link</span>}
+                  <div className="flex flex-wrap items-center gap-3 text-xs">
+                    {(v.clicks > 0 || v.stats.visits > 0) && (
+                      <span className="text-muted" title="Cliques no link → visitas na página → leads → vendas/negócios ganhos">
+                        {v.clicks} cliques · {v.stats.visits} visitas · <b className="text-navy">{v.stats.leads} leads</b>
+                        {v.stats.sales > 0 && <> · <b className="text-navy">{v.stats.sales} vendas ({brl(v.stats.revenue)})</b></>}
+                      </span>
+                    )}
                     <span className="rounded bg-paper px-2 py-0.5 text-navy">{STATUS[v.status] || v.status}</span>
                   </div>
                 </button>
@@ -243,11 +272,52 @@ function BaseVoice({ wsId, data, onSaved }) {
           <button type="button" className="btn-primary" disabled={!!busy} onClick={save}>{busy === 'save' ? 'Salvando…' : 'Salvar base e voz'}</button>
         </div>
       )}
+
+      <Channels wsId={wsId} channels={data.channels} can={can} onError={setErr} />
     </div>
   );
 }
 
-function VideoView({ id, canManage, usage, onBack }) {
+function Channels({ wsId, channels, can, onError }) {
+  const [yt, setYt] = useState(channels.youtube);
+  async function disconnect() {
+    if (!window.confirm('Desconectar o canal do YouTube? Agendamentos pendentes no YouTube vão falhar.')) return;
+    try {
+      await api('DELETE', `/portal/studio/channels?workspace=${encodeURIComponent(wsId)}&platform=youtube`);
+      setYt(null);
+    } catch (e) { onError(e.message); }
+  }
+  return (
+    <section className="card space-y-4 p-6">
+      <div>
+        <h2 className="font-semibold text-navy">Canais de publicação</h2>
+        <p className="text-sm text-muted">Onde o Estúdio publica os vídeos deste cliente.</p>
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line p-4 text-sm">
+        <div>
+          <p className="font-medium text-navy">YouTube</p>
+          <p className="text-xs text-muted">
+            {yt ? `Conectado: ${yt.channel_title} · desde ${when(yt.connected_at)}`
+              : channels.youtube_available ? 'Não conectado. Quem conecta precisa ser dono ou gerente do canal.'
+                : 'A conexão com o YouTube ainda não foi ligada na plataforma.'}
+          </p>
+        </div>
+        {can && channels.youtube_available && (
+          yt ? <button type="button" className="text-xs text-muted hover:text-coral" onClick={disconnect}>Desconectar</button>
+            : <a className="btn-primary" href={`/portal/studio/youtube/connect?workspace=${encodeURIComponent(wsId)}`}>Conectar canal</a>
+        )}
+      </div>
+      <div className="rounded-xl border border-line p-4 text-sm">
+        <p className="font-medium text-navy">Instagram (Reels)</p>
+        <p className="text-xs text-muted">
+          {channels.instagram ? 'Usa a conta do Instagram já ligada a este workspace.' : 'Nenhuma conta do Instagram ligada a este workspace. A Usina configura no admin.'}
+        </p>
+      </div>
+    </section>
+  );
+}
+
+function VideoView({ id, canManage, usage, channels, onBack }) {
   const [d, setD] = useState(null);
   const [msg, setMsg] = useState(null);
   const [busy, setBusy] = useState(null);
@@ -404,6 +474,163 @@ function VideoView({ id, canManage, usage, onBack }) {
         ) : <p className="text-sm text-muted">Descrição com o link rastreado no topo, tags que valem, 3 buscas-alvo e a legenda do Instagram.</p>}
         {s ? genBtn('seo', seo ? 'Gerar de novo' : 'Gerar descrição e legenda') : <p className="text-xs text-muted">Gere o roteiro primeiro.</p>}
       </section>
+
+      <Publish key={`${d.video.seo ? 'seo' : ''}${d.video.package?.chosen ?? ''}`} id={id} d={d} canManage={canManage} channels={channels} reload={load} setMsg={setMsg} />
     </div>
+  );
+}
+
+// 4. Arquivo, capa e publicação.
+function Publish({ id, d, canManage, channels, reload, setMsg }) {
+  const v = d.video;
+  const [progress, setProgress] = useState(null);
+  const [busy, setBusy] = useState(null);
+  const inOneHour = toLocalInput(Date.now() + 3600 * 1000);
+  const [yt, setYt] = useState({ title: d.defaults.title, description: d.defaults.youtube_description, when: '' });
+  const [ig, setIg] = useState({ description: d.defaults.instagram_caption, when: '' });
+
+  async function sendVideo(file) {
+    const type = file.type || (/\.mov$/i.test(file.name) ? 'video/quicktime' : 'video/mp4');
+    setMsg(null);
+    try {
+      const start = await api('POST', `/portal/studio/videos/${id}/upload`, { action: 'start', size: file.size, type });
+      const parts = [];
+      for (let i = 0; i < start.parts; i++) {
+        const blob = file.slice(i * start.part_size, (i + 1) * start.part_size);
+        let done = null;
+        for (let attempt = 0; attempt < 3 && !done; attempt++) {
+          const r = await fetch(`/portal/studio/videos/${id}/upload?part=${i + 1}`, { method: 'PUT', credentials: 'include', body: blob });
+          const j = await r.json().catch(() => null);
+          if (r.ok && j?.etag) done = j;
+          else if (attempt === 2) throw new ApiError(j?.error || `Falha na parte ${i + 1}`, r.status);
+        }
+        parts.push({ partNumber: done.partNumber, etag: done.etag });
+        setProgress(Math.round(((i + 1) / start.parts) * 100));
+      }
+      await api('POST', `/portal/studio/videos/${id}/upload`, { action: 'complete', parts });
+      setMsg({ kind: 'ok', text: 'Vídeo enviado.' });
+    } catch (e) {
+      setMsg({ kind: 'error', text: e.message });
+      api('POST', `/portal/studio/videos/${id}/upload`, { action: 'abort' }).catch(() => {});
+    }
+    setProgress(null);
+    reload();
+  }
+
+  async function sendThumb(file) {
+    setMsg(null);
+    try { await upload(`/portal/studio/videos/${id}/thumbnail`, file); setMsg({ kind: 'ok', text: 'Capa enviada.' }); }
+    catch (e) { setMsg({ kind: 'error', text: e.message }); }
+    reload();
+  }
+
+  async function publish(platform) {
+    const f = platform === 'youtube' ? yt : ig;
+    const scheduled = f.when ? Math.floor(new Date(f.when).getTime() / 1000) : null;
+    const label = platform === 'youtube' ? 'YouTube' : 'Instagram';
+    if (!window.confirm(scheduled ? `Agendar no ${label} para ${new Date(scheduled * 1000).toLocaleString('pt-BR')}?` : `Publicar no ${label} agora?`)) return;
+    setBusy(platform);
+    setMsg(null);
+    try {
+      const r = await api('POST', `/portal/studio/videos/${id}/publish`, {
+        platform, scheduled_at: scheduled, title: f.title, description: f.description,
+      });
+      setMsg({
+        kind: r.status === 'failed' ? 'error' : 'ok',
+        text: r.status === 'failed' ? `Não publicado: ${r.error}` : `${label}: ${PUB_STATUS[r.status] || r.status}.${r.error ? ` (${r.error})` : ''}`,
+      });
+    } catch (e) { setMsg({ kind: 'error', text: e.message }); }
+    setBusy(null);
+    reload();
+  }
+
+  async function cancel(p) {
+    try { await api('DELETE', `/portal/studio/videos/${id}/publish?pub=${p.id}`); reload(); }
+    catch (e) { setMsg({ kind: 'error', text: e.message }); }
+  }
+
+  const sizeMb = v.video_size ? `${Math.round(v.video_size / 1024 / 1024)} MB` : '';
+  return (
+    <section className="card space-y-5 p-6">
+      <h2 className="font-semibold text-navy">4. Arquivo e publicação</h2>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="rounded-xl border border-line p-4 text-sm">
+          <p className="font-medium text-navy">Vídeo final</p>
+          <p className="text-xs text-muted">{v.has_video ? `Enviado · ${sizeMb}` : 'MP4 ou MOV, até 4 GB.'}</p>
+          {progress !== null ? (
+            <div className="mt-3 h-2 overflow-hidden rounded-full bg-paper"><div className="h-full bg-coral" style={{ width: `${progress}%` }} /></div>
+          ) : canManage && (
+            <label className="btn-secondary mt-3 cursor-pointer">
+              {v.has_video ? 'Trocar vídeo' : 'Enviar vídeo'}
+              <input type="file" accept="video/mp4,video/quicktime" className="hidden"
+                onChange={(e) => e.target.files[0] && sendVideo(e.target.files[0])} />
+            </label>
+          )}
+          {progress !== null && <p className="mt-1 text-xs text-muted">{progress}% — não feche a página.</p>}
+        </div>
+        <div className="rounded-xl border border-line p-4 text-sm">
+          <p className="font-medium text-navy">Capa</p>
+          <p className="text-xs text-muted">PNG ou JPG, até 2 MB (1280×720 para YouTube).</p>
+          {v.thumb_url && <img src={v.thumb_url} alt="Capa" className="mt-2 h-24 rounded-lg object-cover" />}
+          {canManage && (
+            <label className="btn-secondary mt-3 cursor-pointer">
+              {v.thumb_url ? 'Trocar capa' : 'Enviar capa'}
+              <input type="file" accept="image/png,image/jpeg" className="hidden" onChange={(e) => e.target.files[0] && sendThumb(e.target.files[0])} />
+            </label>
+          )}
+        </div>
+      </div>
+
+      {canManage && v.has_video && (
+        <div className="grid gap-4 lg:grid-cols-2">
+          <div className="space-y-2 rounded-xl border border-line p-4">
+            <p className="font-medium text-navy">YouTube</p>
+            {!channels.youtube ? <p className="text-xs text-muted">Conecte o canal na aba "Base, voz e canais".</p> : (
+              <>
+                <input className="input" value={yt.title} maxLength={100} onChange={(e) => setYt((x) => ({ ...x, title: e.target.value }))} />
+                <textarea className="input min-h-28 text-xs" value={yt.description} onChange={(e) => setYt((x) => ({ ...x, description: e.target.value }))} />
+                <label className="label">Agendar (vazio = agora)</label>
+                <input type="datetime-local" className="input" min={inOneHour.slice(0, 16)} value={yt.when} onChange={(e) => setYt((x) => ({ ...x, when: e.target.value }))} />
+                <button type="button" className="btn-primary w-full" disabled={!!busy} onClick={() => publish('youtube')}>
+                  {busy === 'youtube' ? 'Enviando para o YouTube… (pode levar minutos)' : yt.when ? 'Agendar no YouTube' : 'Publicar no YouTube'}
+                </button>
+              </>
+            )}
+          </div>
+          <div className="space-y-2 rounded-xl border border-line p-4">
+            <p className="font-medium text-navy">Instagram (Reels)</p>
+            {!channels.instagram ? <p className="text-xs text-muted">Nenhuma conta do Instagram ligada a este workspace.</p> : (
+              <>
+                <textarea className="input min-h-36 text-xs" value={ig.description} onChange={(e) => setIg((x) => ({ ...x, description: e.target.value }))}
+                  placeholder="Legenda (gere na etapa 3)" />
+                <label className="label">Agendar (vazio = agora; sai em até 15 min do horário)</label>
+                <input type="datetime-local" className="input" value={ig.when} onChange={(e) => setIg((x) => ({ ...x, when: e.target.value }))} />
+                <button type="button" className="btn-primary w-full" disabled={!!busy} onClick={() => publish('instagram')}>
+                  {busy === 'instagram' ? 'Publicando…' : ig.when ? 'Agendar no Instagram' : 'Publicar no Instagram'}
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
+      {d.publications.length > 0 && (
+        <ul className="divide-y divide-line rounded-xl border border-line text-sm">
+          {d.publications.map((p) => (
+            <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5">
+              <div className="min-w-0">
+                <p className="text-navy">{p.platform === 'youtube' ? 'YouTube' : 'Instagram'} · {PUB_STATUS[p.status] || p.status}</p>
+                <p className="text-xs text-muted">para {whenFull(p.scheduled_at)}{p.error ? ` · ${p.error}` : ''}</p>
+              </div>
+              <div className="flex gap-3 text-xs">
+                {p.external_url && <a className="text-coral underline" href={p.external_url} target="_blank" rel="noopener noreferrer">ver</a>}
+                {canManage && p.status === 'scheduled' && <button type="button" className="text-muted hover:text-coral" onClick={() => cancel(p)}>cancelar</button>}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }

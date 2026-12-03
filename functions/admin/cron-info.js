@@ -16,7 +16,7 @@ const PLATFORMS = [
     description: 'Campanhas, ad sets, ads e insights diários.',
     path: '/api/sync/meta-marketing',
     cadence_label: 'A cada 1 hora',
-    cron: '5 * * * *',
+    cron: '0 * * * *',
     timeout_seconds: 60,
   },
   {
@@ -25,7 +25,7 @@ const PLATFORMS = [
     description: 'Perfil, posts, insights e audiência.',
     path: '/api/sync/meta-instagram',
     cadence_label: 'A cada 4 horas',
-    cron: '5 */4 * * *',
+    cron: '0 */4 * * *',
     timeout_seconds: 90,
   },
   {
@@ -34,7 +34,7 @@ const PLATFORMS = [
     description: 'Perfil, posts e insights da página.',
     path: '/api/sync/meta-pages',
     cadence_label: 'A cada 6 horas',
-    cron: '5 */6 * * *',
+    cron: '0 */6 * * *',
     timeout_seconds: 90,
   },
   {
@@ -43,7 +43,7 @@ const PLATFORMS = [
     description: 'Lembrete 24h/1h, no-show e follow-up das apresentações agendadas na LP. Também avisa a equipe no grupo do Telegram (agendamento, 24h, 1h, no-show).',
     path: '/api/sync/booking-reminders',
     cadence_label: 'A cada 1 hora',
-    cron: '5 * * * *',
+    cron: '0 * * * *',
     timeout_seconds: 60,
   },
 ];

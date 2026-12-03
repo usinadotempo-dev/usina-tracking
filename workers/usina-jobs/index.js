@@ -1,10 +1,9 @@
 // usina-jobs — agendador da plataforma (Fase 1, sprint 1.5).
 //
 // Pages Functions não têm Cron Triggers; este Worker companheiro tem. Um
-// único gatilho de hora em hora (minuto 5, UTC) decide quais sincronizações
-// rodar e chama as mesmas rotas que o cron-job.org chamava, com o header
-// x-sync-secret. Substitui o cron-job.org (o segredo deixa de ficar com
-// terceiros).
+// único gatilho a cada 15 min (UTC) decide o que rodar: os jobs "every15"
+// rodam sempre; os demais só no primeiro quarto da hora, conforme everyHours.
+// Chama as rotas com o header x-sync-secret.
 //
 // Variáveis do Worker:
 //   SYNC_SECRET   (Secret) — o mesmo valor configurado no projeto Pages
@@ -17,6 +16,7 @@ const JOBS = [
   { name: 'crm-reminders', path: '/api/sync/crm-reminders', everyHours: 1 },
   { name: 'meta-instagram', path: '/api/sync/meta-instagram', everyHours: 4 },
   { name: 'meta-pages', path: '/api/sync/meta-pages', everyHours: 6 },
+  { name: 'studio-publish', path: '/api/sync/studio-publish', every15: true },
 ];
 
 function baseUrl(env) {
@@ -42,7 +42,8 @@ async function runJob(env, job) {
 
 function dueJobs(date) {
   const hour = date.getUTCHours();
-  return JOBS.filter((j) => hour % j.everyHours === 0);
+  const firstQuarter = date.getUTCMinutes() < 15;
+  return JOBS.filter((j) => j.every15 || (firstQuarter && hour % j.everyHours === 0));
 }
 
 function timingSafeEqual(a, b) {

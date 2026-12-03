@@ -1,0 +1,867 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Usina do Tempo — IA que faz o trabalho pesado. Você confere e decide.</title>
+<meta name="description" content="Implementação, consultoria, mentoria e treinamentos em inteligência artificial para empresas, equipes e o serviço público. Método, medição de resultado e cuidado com os seus dados.">
+<link rel="canonical" href="https://usinadotempo.com.br/">
+<meta property="og:title" content="Usina do Tempo — IA com método e medição">
+<meta property="og:description" content="Implementação, consultoria, mentoria e treinamentos em IA. A IA faz o pesado; quem decide é você.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://usinadotempo.com.br/">
+<meta property="og:image" content="https://usinadotempo.com.br/assets/usina-brand/logo-color.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f6f2ec; --paper-2:#efe8dd; --card:#fffdf9; --line:#e4dccd;
+    --ink:#15171e; --ink-2:#343846; --muted:#6c6f79;
+    --night:#121826; --night-2:#1a2236; --night-line:rgba(255,255,255,.09);
+    --coral:#dc4a30; --coral-2:#c23d25; --amber:#f5a82a; --teal:#7fc7b8; --navy:#293556; --green:#1fae5b;
+    --grad:linear-gradient(100deg,var(--coral) 0%,var(--amber) 55%,var(--teal) 100%);
+    --r:18px; --maxw:1180px;
+    --shadow:0 1px 2px rgba(21,23,30,.05),0 10px 30px rgba(21,23,30,.07);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:84px}
+  body{font-family:"Inter",system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.6;font-size:17px;overflow-x:hidden}
+  h1,h2,h3{font-family:"Fraunces",Georgia,serif;font-weight:600;line-height:1.08;letter-spacing:-.015em;color:var(--ink)}
+  h2{font-size:clamp(32px,4vw,50px)}
+  h3{font-size:22px;line-height:1.2}
+  a{color:inherit;text-decoration:none}
+  img{display:block;max-width:100%}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 26px}
+  section{padding:110px 0;position:relative}
+  .label{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--coral);display:inline-flex;align-items:center;gap:10px;margin-bottom:18px}
+  .label::before{content:"";width:24px;height:2px;border-radius:2px;background:var(--grad)}
+  .lead{font-size:clamp(17px,1.5vw,20px);color:var(--ink-2);max-width:60ch;margin-top:18px}
+  .em{font-style:italic;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.08em}
+  .center{text-align:center}.center .lead{margin-left:auto;margin-right:auto}
+
+  /* botões */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;font-weight:700;font-size:16px;padding:15px 24px;border-radius:12px;border:1px solid transparent;cursor:pointer;transition:transform .2s ease,box-shadow .2s ease,background .2s ease;font-family:inherit}
+  .btn:hover{transform:translateY(-2px)}
+  .btn-main{background:var(--coral);color:#fff;box-shadow:0 10px 26px rgba(220,74,48,.28)}
+  .btn-main:hover{background:var(--coral-2);box-shadow:0 16px 36px rgba(220,74,48,.34)}
+  .btn-wa{background:var(--green);color:#fff;box-shadow:0 10px 26px rgba(31,174,91,.25)}
+  .btn-ghost{background:transparent;color:var(--ink);border-color:var(--ink)}
+  .btn-ghost-light{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
+  .btn svg{flex:none}
+
+  /* topo */
+  header.top{position:fixed;inset:0 0 auto 0;z-index:50;transition:background .3s ease,box-shadow .3s ease}
+  header.top.scrolled{background:rgba(246,242,236,.92);backdrop-filter:blur(10px);box-shadow:0 1px 0 var(--line)}
+  .top-in{display:flex;align-items:center;justify-content:space-between;gap:20px;height:76px}
+  .top-in img{height:34px}
+  nav.menu{display:flex;align-items:center;gap:26px;font-size:15px;font-weight:500;color:var(--ink-2)}
+  nav.menu a:hover{color:var(--coral)}
+  .top-actions{display:flex;align-items:center;gap:10px}
+  .top-actions .btn{padding:10px 16px;font-size:14px;border-radius:10px}
+  .burger{display:none;background:none;border:0;cursor:pointer;padding:8px}
+  .burger span{display:block;width:22px;height:2px;background:var(--ink);margin:5px 0;border-radius:2px}
+
+  /* abertura */
+  .hero{padding:150px 0 90px;overflow:hidden}
+  .hero::before{content:"";position:absolute;width:760px;height:760px;right:-260px;top:-260px;border-radius:50%;background:radial-gradient(circle,rgba(245,168,42,.20),transparent 62%);pointer-events:none}
+  .hero::after{content:"";position:absolute;width:620px;height:620px;left:-300px;bottom:-320px;border-radius:50%;background:radial-gradient(circle,rgba(127,199,184,.22),transparent 62%);pointer-events:none}
+  .hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:1.15fr .85fr;gap:60px;align-items:center}
+  .hero h1{font-size:clamp(40px,5.4vw,72px);font-weight:600}
+  .hero .lead{margin-top:24px}
+  .cta-row{display:flex;flex-wrap:wrap;gap:14px;margin-top:34px}
+  .trust{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:40px;font-size:14px;color:var(--muted)}
+  .trust b{color:var(--ink)}
+  .trust span{display:inline-flex;align-items:center;gap:8px}
+  .trust span::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--amber)}
+  .measure{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:30px;box-shadow:var(--shadow)}
+  .measure .tag{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+  .measure h3{margin:10px 0 22px;font-size:24px}
+  .bar-row{margin:14px 0}
+  .bar-row .lbl{display:flex;justify-content:space-between;font-size:14px;color:var(--ink-2);margin-bottom:7px}
+  .bar-row .lbl b{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--ink)}
+  .bar{height:12px;border-radius:999px;background:var(--paper-2);overflow:hidden;display:flex}
+  .bar i{display:block;height:100%;width:0;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+  .bar .before{background:var(--ink-2)}
+  .bar .ai{background:var(--amber)}
+  .bar .check{background:var(--teal)}
+  .measure .gain{margin-top:22px;padding-top:18px;border-top:1px dashed var(--line);display:flex;justify-content:space-between;align-items:baseline}
+  .measure .gain b{font-family:"Fraunces",serif;font-size:34px;color:var(--coral)}
+  .measure .note{font-size:13px;color:var(--muted);margin-top:10px}
+
+  /* serviços */
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:54px}
+  .svc{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:30px;display:flex;flex-direction:column;transition:transform .25s ease,box-shadow .25s ease,border-color .25s}
+  .svc:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:#d6cbb6}
+  .svc .ico{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;margin-bottom:20px;color:#fff}
+  .svc p{color:var(--ink-2);font-size:15.5px;margin-top:10px;flex:1}
+  .svc ul{margin-top:14px;list-style:none;font-size:14.5px;color:var(--ink-2)}
+  .svc li{padding-left:20px;position:relative;margin:6px 0}
+  .svc li::before{content:"";position:absolute;left:2px;top:.62em;width:8px;height:2px;background:var(--coral)}
+  .svc .more{margin-top:20px;font-weight:700;font-size:14.5px;color:var(--coral);display:inline-flex;gap:6px;align-items:center;cursor:pointer;background:none;border:0;font-family:inherit;padding:0;text-align:left}
+
+  /* método (escuro) */
+  .dark{background:var(--night);color:#e9ecf3}
+  .dark h2,.dark h3{color:#fff}
+  .dark .lead{color:#b9c0cf}
+  .dark .label{color:var(--amber)}
+  .dark::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(800px 400px at 85% 0%,rgba(220,74,48,.16),transparent 60%),radial-gradient(700px 400px at 0% 100%,rgba(127,199,184,.12),transparent 60%)}
+  .dark .wrap{position:relative}
+  .pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:56px}
+  .pillar{border:1px solid var(--night-line);border-radius:var(--r);padding:28px;background:rgba(255,255,255,.03)}
+  .pillar .n{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--amber);font-weight:700}
+  .pillar h3{margin:12px 0 10px;font-size:21px}
+  .pillar p{font-size:15px;color:#b9c0cf}
+  .sem{display:flex;flex-direction:column;gap:8px;margin-top:12px;font-size:14px;color:#cfd5e1}
+  .sem span{display:flex;gap:10px;align-items:flex-start}
+  .sem i{width:10px;height:10px;border-radius:50%;margin-top:.45em;flex:none}
+  .quote-line{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px}
+  .quote-line div{border:1px solid var(--night-line);border-radius:var(--r);padding:26px 28px;background:rgba(255,255,255,.02)}
+  .quote-line b{display:block;font-family:"Fraunces",serif;font-size:24px;color:#fff;font-weight:600;line-height:1.25}
+  .quote-line p{font-size:15px;color:#b9c0cf;margin-top:8px}
+
+  /* para quem */
+  .who{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:54px}
+  .who-card{border-radius:var(--r);padding:30px;background:var(--card);border:1px solid var(--line)}
+  .who-card .k{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .who-card h3{margin:10px 0 12px}
+  .who-card p{font-size:15.5px;color:var(--ink-2)}
+  .who-card .ex{margin-top:16px;font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+
+  /* mentoria */
+  .mentor-head{display:grid;grid-template-columns:1.1fr .9fr;gap:50px;align-items:end}
+  .formats{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:50px}
+  .fmt{border-radius:var(--r);padding:30px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column}
+  .fmt.hl{border-color:var(--coral);box-shadow:0 0 0 1px var(--coral) inset}
+  .fmt .dur{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--coral)}
+  .fmt h3{margin:10px 0 12px}
+  .fmt p{font-size:15px;color:var(--ink-2)}
+  .fmt ul{list-style:none;margin-top:14px;font-size:14.5px;color:var(--ink-2);flex:1}
+  .fmt li{padding-left:22px;position:relative;margin:7px 0}
+  .fmt li::before{content:"✓";position:absolute;left:0;color:var(--teal);font-weight:700}
+  .deliv{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
+  .chip{font-size:14px;padding:8px 14px;border-radius:999px;background:var(--paper-2);border:1px solid var(--line);color:var(--ink-2)}
+  .wait{margin-top:36px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px;padding:26px 30px;border-radius:var(--r);background:var(--ink);color:#fff}
+  .wait b{font-family:"Fraunces",serif;font-size:22px;font-weight:600}
+  .wait p{color:#b9c0cf;font-size:15px}
+
+  /* case */
+  .case{display:grid;grid-template-columns:.95fr 1.05fr;gap:50px;align-items:center}
+  .case-card{border-radius:24px;padding:36px;background:linear-gradient(160deg,#1b2338,#121826);color:#e9ecf3;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .case-card::after{content:"";position:absolute;right:-80px;top:-80px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(127,199,184,.28),transparent 65%)}
+  .case-card .k{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--teal)}
+  .case-card h3{color:#fff;font-size:32px;margin:12px 0}
+  .mask{margin-top:22px;font-family:"JetBrains Mono",monospace;font-size:13.5px;line-height:1.9;background:rgba(255,255,255,.05);border:1px solid var(--night-line);border-radius:14px;padding:18px}
+  .mask s{color:#8b93a6}
+  .mask em{font-style:normal;color:var(--amber)}
+  .case ul{list-style:none;margin-top:22px}
+  .case li{padding-left:28px;position:relative;margin:12px 0;color:var(--ink-2);font-size:16px}
+  .case li::before{content:"";position:absolute;left:0;top:.5em;width:14px;height:14px;border-radius:4px;background:var(--grad)}
+
+  /* tracking */
+  .trk{background:linear-gradient(180deg,#16213a 0%,#1f2d4a 100%);color:#e9ecf3}
+  .trk-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+  .trk h2{color:#fff}
+  .trk .lead{color:#c4cbdb}
+  .trk .label{color:var(--amber)}
+  .trk-list{list-style:none;margin-top:26px}
+  .trk-list li{display:flex;gap:14px;margin:16px 0;color:#d5dbe7}
+  .trk-list li b{color:#fff}
+  .trk-list .dot{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:rgba(245,168,42,.16);color:var(--amber);font-weight:700;font-size:14px}
+  .flow{border:1px solid rgba(255,255,255,.1);border-radius:22px;padding:28px;background:rgba(255,255,255,.04)}
+  .flow-step{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:12px;background:rgba(255,255,255,.05);margin:10px 0;font-size:15px}
+  .flow-step .ic{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;flex:none;font-weight:700}
+  .flow-arrow{text-align:center;color:#6d7891;font-size:14px;line-height:1}
+  .flow .lost{font-size:13px;color:#e9a08f;margin-top:16px;border-top:1px dashed rgba(255,255,255,.12);padding-top:14px}
+
+  /* provas */
+  .proofs{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:50px}
+  .proof{border-radius:var(--r);padding:28px;background:var(--card);border:1px solid var(--line)}
+  .proof .big{font-family:"Fraunces",serif;font-size:44px;font-weight:600;line-height:1;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .proof .mid{font-family:"Fraunces",serif;font-size:22px;font-weight:600;line-height:1.2}
+  .proof p{font-size:15px;color:var(--ink-2);margin-top:12px}
+  .proof a{color:var(--coral);font-weight:600}
+  .proof img{height:40px;margin-bottom:4px}
+
+  /* quem somos */
+  .team{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:50px}
+  .person{display:flex;gap:22px;padding:30px;border-radius:var(--r);background:var(--card);border:1px solid var(--line)}
+  .avatar{flex:none;width:74px;height:74px;border-radius:50%;display:grid;place-items:center;font-family:"Fraunces",serif;font-size:28px;font-weight:600;color:#fff}
+  .person .role{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--coral);margin-top:4px}
+  .person p{font-size:15.5px;color:var(--ink-2);margin-top:10px}
+
+  /* perguntas */
+  .faq{max-width:840px;margin:44px auto 0}
+  .faq details{border-bottom:1px solid var(--line);padding:22px 4px}
+  .faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:20px;font-weight:600;font-size:18px}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";font-family:"JetBrains Mono",monospace;color:var(--coral);font-size:22px;line-height:1;transition:transform .25s}
+  .faq details[open] summary::after{transform:rotate(45deg)}
+  .faq p{margin-top:12px;color:var(--ink-2);font-size:16px;max-width:70ch}
+
+  /* contato */
+  .contact{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:start}
+  .channels{margin-top:30px;display:flex;flex-direction:column;gap:12px}
+  .channel{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:600;transition:border-color .2s}
+  .channel:hover{border-color:var(--coral)}
+  .channel small{display:block;font-weight:400;color:var(--muted);font-size:13.5px}
+  .form{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:34px;box-shadow:var(--shadow)}
+  .form h3{margin-bottom:6px}
+  .form .sub{color:var(--muted);font-size:15px;margin-bottom:22px}
+  .f-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .f-grid .full{grid-column:1/-1}
+  .form label{display:block;font-size:13px;font-weight:600;color:var(--ink-2);margin-bottom:6px}
+  .form input,.form select,.form textarea{width:100%;font:inherit;font-size:15.5px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:11px;padding:13px 14px;outline:none;transition:border-color .2s,box-shadow .2s}
+  .form textarea{min-height:110px;resize:vertical}
+  .form input:focus,.form select:focus,.form textarea:focus{border-color:var(--amber);box-shadow:0 0 0 3px rgba(245,168,42,.2)}
+  .form .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+  .form .btn{width:100%;margin-top:18px}
+  .form .legal{font-size:12.5px;color:var(--muted);margin-top:12px}
+  .form .legal a{text-decoration:underline}
+  .f-err{display:none;margin-top:14px;padding:12px 14px;border-radius:10px;background:#fdecea;color:#8f2a17;font-size:14.5px}
+  .f-done{display:none;text-align:center;padding:30px 10px}
+  .f-done h3{font-size:28px;margin-bottom:10px}
+  .f-done p{color:var(--ink-2)}
+
+  /* rodapé */
+  footer{background:var(--night);color:#aab2c3;padding:64px 0 34px;font-size:14.5px}
+  .ft-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:34px}
+  footer img.logo{height:34px;margin-bottom:16px}
+  footer h4{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#fff;margin-bottom:14px}
+  footer ul{list-style:none}
+  footer li{margin:8px 0}
+  footer a:hover{color:#fff}
+  .ft-bottom{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:46px;padding-top:22px;border-top:1px solid var(--night-line);font-size:13px;color:#7f889b}
+
+  /* WhatsApp flutuante */
+  .wa-float{position:fixed;right:22px;bottom:22px;z-index:40;width:58px;height:58px;border-radius:50%;background:var(--green);display:grid;place-items:center;box-shadow:0 12px 28px rgba(31,174,91,.4);transition:transform .2s}
+  .wa-float:hover{transform:scale(1.06)}
+
+  /* entrada suave */
+  .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+  .reveal.in{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.bar i{transition:none}html{scroll-behavior:auto}}
+
+  /* responsivo */
+  @media (max-width:1020px){
+    nav.menu{display:none}
+    nav.menu.open{display:flex;position:fixed;top:76px;left:0;right:0;flex-direction:column;align-items:flex-start;gap:0;background:var(--paper);border-bottom:1px solid var(--line);padding:10px 26px 22px}
+    nav.menu.open a{padding:12px 0;width:100%;border-bottom:1px solid var(--line)}
+    .burger{display:block}
+    .hero-grid,.mentor-head,.case,.trk-grid,.contact{grid-template-columns:1fr}
+    .grid-3,.who,.formats{grid-template-columns:1fr 1fr}
+    .pillars,.proofs{grid-template-columns:1fr 1fr}
+    .ft-grid{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:640px){
+    section{padding:80px 0}
+    .hero{padding:120px 0 70px}
+    .top-actions .wa-top{display:none}
+    .grid-3,.who,.formats,.pillars,.proofs,.team,.quote-line,.f-grid{grid-template-columns:1fr}
+    .person{flex-direction:column}
+    .ft-grid{grid-template-columns:1fr}
+    .form{padding:26px}
+  }
+</style>
+</head>
+<body>
+
+<header class="top" id="top">
+  <div class="wrap top-in">
+    <a href="#inicio" aria-label="Usina do Tempo — início"><img src="/assets/usina-brand/logo-color.png" alt="Usina do Tempo"></a>
+    <nav class="menu" id="menu" aria-label="Seções">
+      <a href="#servicos">Serviços</a>
+      <a href="#metodo">Método</a>
+      <a href="#mentoria">Mentoria</a>
+      <a href="#tracking">Usina Tracking</a>
+      <a href="#sobre">Quem somos</a>
+      <a href="#contato">Contato</a>
+    </nav>
+    <div class="top-actions">
+      <a class="btn btn-wa wa-top" data-wa href="https://wa.me/5585997395183" target="_blank" rel="noopener">WhatsApp</a>
+      <a class="btn btn-ghost" href="https://app.usinadotempo.com.br/app/">Entrar</a>
+      <button class="burger" id="burger" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<main>
+<!-- ABERTURA -->
+<section class="hero" id="inicio">
+  <div class="wrap hero-grid">
+    <div class="reveal">
+      <span class="label">Inteligência artificial com método</span>
+      <h1>IA que faz o trabalho pesado. <span class="em">Você confere e decide.</span></h1>
+      <p class="lead">Implementação, consultoria, mentoria e treinamentos em inteligência artificial para empresas, equipes e o serviço público — com método, medição de resultado e cuidado com os seus dados.</p>
+      <div class="cta-row">
+        <a class="btn btn-wa" data-wa href="https://wa.me/5585997395183" target="_blank" rel="noopener">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.4 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.5.5c-.2.2-.3.4-.1.7.2.3.8 1.4 1.8 2.2 1.2 1 2.2 1.4 2.5 1.5.3.2.5.1.7-.1l.9-1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.4.1.1.1.7-.1 1.4Z"/></svg>
+          Falar no WhatsApp
+        </a>
+        <a class="btn btn-ghost" href="#contato">Pedir uma proposta</a>
+      </div>
+      <div class="trust">
+        <span><b>200+</b>&nbsp;servidores públicos treinados em IA</span>
+        <span>Parceiro oficial <b>&nbsp;Kommo</b></span>
+        <span>Criadores do <b>&nbsp;Nexpra</b></span>
+      </div>
+    </div>
+    <div class="measure reveal" id="measure">
+      <div class="tag">Como medimos · exemplo</div>
+      <h3>Uma tarefa de rotina, antes e depois</h3>
+      <div class="bar-row">
+        <div class="lbl"><span>Antes, feita à mão</span><b>2 h</b></div>
+        <div class="bar"><i class="before" data-w="100"></i></div>
+      </div>
+      <div class="bar-row">
+        <div class="lbl"><span>Depois: IA + a sua conferência</span><b>20 min + 40 min</b></div>
+        <div class="bar"><i class="ai" data-w="16.7"></i><i class="check" data-w="33.3"></i></div>
+      </div>
+      <div class="gain"><span>Ganho real por tarefa</span><b>1 h</b></div>
+      <p class="note">Contamos o tempo de revisão. Número medido, nada de milagre.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SERVIÇOS -->
+<section id="servicos">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="label">O que fazemos</span>
+      <h2>Do diagnóstico à equipe usando IA no dia a dia</h2>
+      <p class="lead">Cada projeto começa entendendo o seu trabalho real. Depois, montamos, implantamos e ensinamos — para a IA virar rotina medida, não experimento.</p>
+    </div>
+    <div class="grid-3">
+      <article class="svc reveal">
+        <div class="ico" style="background:var(--coral)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h4l3-8 4 16 3-8h2"/></svg></div>
+        <h3>Automação com IA</h3>
+        <p>Automações para ambientes corporativos e pessoais: tarefas repetitivas que passam a rodar sozinhas, sempre pelo mesmo caminho e com conferência no lugar certo.</p>
+        <button class="more" data-interest="implementacao">Quero automatizar →</button>
+      </article>
+      <article class="svc reveal">
+        <div class="ico" style="background:var(--navy)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></div>
+        <h3>Assistentes especializados</h3>
+        <p>Assistentes de IA treinados no padrão da sua empresa — com instruções permanentes, referências e modelo de resposta —, montados depois de uma consultoria prévia.</p>
+        <button class="more" data-interest="assistentes">Quero um assistente →</button>
+      </article>
+      <article class="svc reveal">
+        <div class="ico" style="background:var(--amber)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></div>
+        <h3>Marketing e vendas com IA</h3>
+        <p>Estratégia de A a Z: atração, atendimento e venda com IA e automações, usando o Kommo e outros CRMs — inclusive o nosso Usina Tracking.</p>
+        <button class="more" data-interest="marketing">Quero vender mais →</button>
+      </article>
+      <article class="svc reveal">
+        <div class="ico" style="background:var(--teal)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></div>
+        <h3>Consultoria em IA</h3>
+        <p>Diagnóstico de onde a IA economiza tempo de verdade no seu negócio, o que não deve ser delegado e um plano de implantação com metas medidas.</p>
+        <button class="more" data-interest="consultoria">Quero um diagnóstico →</button>
+      </article>
+      <article class="svc reveal">
+        <div class="ico" style="background:var(--coral)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7l10-4 10 4-10 4L2 7Z"/><path d="M6 9v5c0 2 3 3.5 6 3.5s6-1.5 6-3.5V9"/></svg></div>
+        <h3>Treinamentos para equipes</h3>
+        <p>Turmas para equipes pequenas e grandes, públicas ou privadas. Mais de 200 servidores públicos já foram treinados no nosso método em 2026.</p>
+        <button class="more" data-interest="treinamento">Quero treinar minha equipe →</button>
+      </article>
+      <article class="svc reveal">
+        <div class="ico" style="background:var(--navy)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.6 5.5 6 .8-4.4 4.2 1.1 6L12 16.7 6.7 19.5l1.1-6L3.4 9.3l6-.8L12 3Z"/></svg></div>
+        <h3>Mentoria Regente</h3>
+        <p>Para quem quer montar a própria equipe de assistentes de IA com acompanhamento: turma pequena, seu caso real em aula e resultado medido.</p>
+        <a class="more" href="#mentoria">Conhecer a mentoria →</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- MÉTODO -->
+<section class="dark" id="metodo">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="label">O método</span>
+      <h2>Aqui ninguém promete milagre.<br>Prometemos método e medição.</h2>
+      <p class="lead">Fluência não é fidelidade: a IA escreve bem até quando erra. Por isso tudo o que fazemos segue quatro regras — nos projetos, nos treinamentos e na mentoria.</p>
+    </div>
+    <div class="pillars">
+      <div class="pillar reveal">
+        <div class="n">01</div>
+        <h3>Pedido em 6 partes</h3>
+        <p>Contexto, tom, tarefa, exemplos, critério de qualidade e formato. O pedido certo a IA entende de primeira.</p>
+      </div>
+      <div class="pillar reveal">
+        <div class="n">02</div>
+        <h3>Checklist de 4 perguntas</h3>
+        <p>Confere com a fonte? Faz sentido no caso real? Há número, nome ou data que pode ter sido inventado? Casos iguais foram tratados igual?</p>
+      </div>
+      <div class="pillar reveal">
+        <div class="n">03</div>
+        <h3>Semáforo do sigilo</h3>
+        <div class="sem">
+          <span><i style="background:#3fbf7f"></i>Público, seu ou fictício: uso livre.</span>
+          <span><i style="background:var(--amber)"></i>Dado de terceiros: só anonimizado.</span>
+          <span><i style="background:var(--coral)"></i>Sigiloso ou identificável: não entra em ferramenta externa.</span>
+        </div>
+      </div>
+      <div class="pillar reveal">
+        <div class="n">04</div>
+        <h3>Medição antes → depois</h3>
+        <p>Cada tarefa delegada tem o tempo medido antes e depois, contando a revisão. O ganho é número, não impressão.</p>
+      </div>
+    </div>
+    <div class="quote-line">
+      <div class="reveal"><b>"A IA redige; quem assina, decide e responde é você."</b><p>A conferência faz parte da rotina desenhada — não depende de boa vontade.</p></div>
+      <div class="reveal"><b>O que não se delega</b><p>A decisão final, a palavra que compromete e a relação com as pessoas. Isso continua com você.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- PARA QUEM -->
+<section id="para-quem">
+  <div class="wrap">
+    <div class="reveal center">
+      <span class="label">Para quem</span>
+      <h2>Para quem já usa IA, mas sem método</h2>
+      <p class="lead">Você pede de qualquer jeito, desconfia pela metade e refaz na mão. A mudança é sair do "pedir ajuda à IA" para delegar de verdade.</p>
+    </div>
+    <div class="who">
+      <div class="who-card reveal">
+        <div class="k">Serviço público</div>
+        <h3>Minutas, expedientes e triagens no padrão da unidade</h3>
+        <p>Secretaria, gabinete, assessoria e chefia: o rascunho sai pronto; você confere e assina. Com clareza total sobre dado de processo, sigiloso ou pessoal.</p>
+        <p class="ex">Ex.: minuta de dilação de prazo, resumo de processo volumoso, relatório de gestão.</p>
+      </div>
+      <div class="who-card reveal">
+        <div class="k">Advocacia</div>
+        <h3>Petições de rotina e respostas a clientes no seu tom</h3>
+        <p>Advocacia solo, escritório pequeno ou contencioso de volume: um assistente treinado no seu padrão — e o que ele nunca pode prometer.</p>
+        <p class="ex">Ex.: petição repetitiva, resumo de processo, resposta sobre andamento.</p>
+      </div>
+      <div class="who-card reveal">
+        <div class="k">Empresas e autônomos</div>
+        <h3>Propostas, e-mails e relatórios prontos para a sua palavra final</h3>
+        <p>Do atendimento ao comercial: assistentes, automações e CRM trabalhando juntos, com a origem de cada venda à vista.</p>
+        <p class="ex">Ex.: proposta comercial, e-mail difícil, follow-up de lead, relatório mensal.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MENTORIA -->
+<section id="mentoria" style="background:var(--paper-2)">
+  <div class="wrap">
+    <div class="mentor-head">
+      <div class="reveal">
+        <span class="label">Mentoria Regente</span>
+        <h2>Monte a sua equipe de assistentes de IA. <span class="em">Eles fazem o pesado, você só confere.</span></h2>
+      </div>
+      <p class="lead reveal">Turma pequena de propósito, encontros ao vivo e o seu caso real no palco. Você sai com assistentes rodando na sua conta e a medição de tempo na mão — sem programação e sem ferramenta técnica.</p>
+    </div>
+    <div class="formats">
+      <div class="fmt reveal">
+        <div class="dur">1 semana · intensivo</div>
+        <h3>Turma intensiva</h3>
+        <p>10 horas ao vivo e online, em 5 encontros de 2 horas, mais um encontro presencial de encerramento.</p>
+        <ul>
+          <li>Primeira delegação rodando já no 1º encontro</li>
+          <li>2 a 3 assistentes montados na sua conta</li>
+          <li>Conferência de 60 segundos por tarefa</li>
+          <li>Medição antes → depois das suas tarefas</li>
+        </ul>
+      </div>
+      <div class="fmt hl reveal">
+        <div class="dur">8 semanas · nível 1</div>
+        <h3>Regente Base</h3>
+        <p>O método completo, com tempo para virar hábito: duas tarefas reais de ponta a ponta e um plano para continuar sozinho.</p>
+        <ul>
+          <li>Pedido em 6 partes e checklist de 4 perguntas</li>
+          <li>Semáforo do sigilo, golpes e privacidade</li>
+          <li>Plano de 30 dias: um assistente novo por semana</li>
+          <li>Demoday com o seu antes → depois</li>
+        </ul>
+      </div>
+      <div class="fmt reveal">
+        <div class="dur">8 semanas · nível 2</div>
+        <h3>Regente Fluxos</h3>
+        <p>Para quem já domina a base: a IA deixa de ser improviso e vira processo documentado.</p>
+        <ul>
+          <li>3 tarefas + 1 fluxo documentado (passo a passo)</li>
+          <li>Ambiente de trabalho com instruções permanentes</li>
+          <li>Escolha de ferramenta por capacidade, não por moda</li>
+          <li>Medição de tempo e de atrito do fluxo</li>
+        </ul>
+      </div>
+    </div>
+    <div class="deliv reveal">
+      <span class="chip">Caderno de Conferência</span>
+      <span class="chip">Banco de Pedidos prontos</span>
+      <span class="chip">Mapa de Fontes Abertas da sua profissão</span>
+      <span class="chip">Gravações de todos os encontros</span>
+      <span class="chip">Comunidade da turma</span>
+      <span class="chip">Certificado</span>
+    </div>
+    <div class="wait reveal">
+      <div>
+        <b>Próximas turmas: lista de espera aberta</b>
+        <p>Entre na lista e avisamos primeiro quando abrir a próxima turma do seu formato.</p>
+      </div>
+      <button class="btn btn-main" data-interest="mentoria">Entrar na lista de espera</button>
+    </div>
+  </div>
+</section>
+
+<!-- CASE -->
+<section id="casos">
+  <div class="wrap case">
+    <div class="case-card reveal">
+      <div class="k">Feito pela Usina do Tempo</div>
+      <h3>Nexpra</h3>
+      <p style="color:#c4cbdb">"IA no trabalho. Sem expor ninguém."</p>
+      <div class="mask">
+        Requerente: <s>Maria da Silva</s> → <em>[PESSOA_1]</em><br>
+        CPF: <s>123.456.789-00</s> → <em>[CPF_1]</em><br>
+        Endereço: <s>Rua das Flores, 10</s> → <em>[ENDERECO_1]</em>
+      </div>
+      <p style="color:#8b93a6;font-size:13px;margin-top:10px">Demonstração com dados fictícios.</p>
+    </div>
+    <div class="reveal">
+      <span class="label">IA aplicada na prática</span>
+      <h2>Quando o problema é real, a gente constrói a ferramenta</h2>
+      <p class="lead">O Nexpra é uma extensão para o Chrome que mascara nomes, CPF e endereços no próprio computador, antes de o documento chegar à inteligência artificial.</p>
+      <ul>
+        <li>Revisão item a item do que foi mascarado, com o texto exato que a IA vai ler.</li>
+        <li>A IA trabalha com marcadores; a resposta volta com os dados reais só na sua tela.</li>
+        <li>Consultas a fontes oficiais e importação de processos do PJe, com as partes mascaradas por papel.</li>
+        <li>Pensado para 16 áreas profissionais — do jurídico à saúde, da contabilidade ao serviço público.</li>
+      </ul>
+      <div class="cta-row"><a class="btn btn-ghost" href="https://nexpra.com.br" target="_blank" rel="noopener">Conhecer o Nexpra →</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- USINA TRACKING -->
+<section class="trk" id="tracking">
+  <div class="wrap trk-grid">
+    <div class="reveal">
+      <span class="label">Usina Tracking</span>
+      <h2>As vendas que somem do relatório, de volta.</h2>
+      <p class="lead">Se você investe em tráfego pago, a Meta e o Google mostram menos vendas do que você realmente fez. O Usina Tracking recupera essas vendas e mostra qual campanha e qual anúncio trouxe cada cliente.</p>
+      <ul class="trk-list">
+        <li><span class="dot">1</span><span><b>Conversões enviadas pelo servidor</b> — o bloqueio do navegador deixa de apagar as suas vendas.</span></li>
+        <li><span class="dot">2</span><span><b>Atribuição real</b> — a origem de cada lead e de cada venda, até o anúncio.</span></li>
+        <li><span class="dot">3</span><span><b>Painel de receita</b> com integração ao Kommo, Hotmart, Kiwify e Eduzz.</span></li>
+        <li><span class="dot">4</span><span><b>Na mesma plataforma:</b> CRM, funis, gestão de tráfego com alertas e o Estúdio de Vídeo.</span></li>
+      </ul>
+      <div class="cta-row">
+        <a class="btn btn-main" href="https://lp.usinadotempo.com.br/#agendar">Agendar apresentação (20 min)</a>
+        <a class="btn btn-ghost-light" href="https://lp.usinadotempo.com.br/">Conhecer o Usina Tracking</a>
+      </div>
+    </div>
+    <div class="flow reveal">
+      <div class="flow-step"><span class="ic" style="background:rgba(220,74,48,.2);color:#f19a86">Ad</span>Anúncio na Meta ou no Google</div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-step"><span class="ic" style="background:rgba(245,168,42,.2);color:var(--amber)">↗</span>Visita na sua página, com a origem gravada</div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-step"><span class="ic" style="background:rgba(127,199,184,.2);color:var(--teal)">✉</span>Lead no CRM, já com campanha e anúncio</div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-step"><span class="ic" style="background:rgba(255,255,255,.12);color:#fff">R$</span>Venda atribuída e devolvida às plataformas</div>
+      <p class="lost">Sem isso, parte das vendas chega às plataformas sem origem — e a otimização das campanhas trabalha às cegas.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PROVAS -->
+<section id="provas">
+  <div class="wrap">
+    <div class="reveal center">
+      <span class="label">Por que confiar</span>
+      <h2>Trabalho comprovado, sem promessa vazia</h2>
+    </div>
+    <div class="proofs">
+      <div class="proof reveal">
+        <div class="big">200+</div>
+        <p>servidores públicos treinados em IA no nosso método em 2026.</p>
+      </div>
+      <div class="proof reveal">
+        <div class="mid">"A IA Que Parece Certa"</div>
+        <p>Livro de Victor Falcão sobre o hábito de usar IA sem conferir (Amazon, 2026). <a href="https://www.amazon.com.br/dp/B0HHJVCJHT" target="_blank" rel="noopener">Ver na Amazon</a></p>
+      </div>
+      <div class="proof reveal">
+        <img src="/partner.png" alt="Kommo Partner">
+        <div class="mid">Parceiro oficial Kommo</div>
+        <p>Implantação de CRM com automações e IA no atendimento e nas vendas.</p>
+      </div>
+      <div class="proof reveal">
+        <div class="mid">Tecnologia própria</div>
+        <p>O Nexpra e o Usina Tracking foram desenvolvidos pela própria Usina do Tempo.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- QUEM SOMOS -->
+<section id="sobre" style="background:var(--paper-2)">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="label">Quem somos</span>
+      <h2>Gente que vem da gestão — e usa IA no trabalho de verdade</h2>
+      <p class="lead">A Usina do Tempo une método, tecnologia e experiência de décadas em gestão para colocar a IA a serviço de quem decide.</p>
+    </div>
+    <div class="team">
+      <div class="person reveal">
+        <div class="avatar" style="background:var(--navy)">VF</div>
+        <div>
+          <h3>Victor Falcão</h3>
+          <div class="role">Método e conferência</div>
+          <p>Graduado e pós-graduado em Direito e Gestão, com mais de 30 anos de experiência em gestão pública. Autor de "A IA Que Parece Certa" (Amazon, 2026).</p>
+        </div>
+      </div>
+      <div class="person reveal">
+        <div class="avatar" style="background:var(--coral)">VS</div>
+        <div>
+          <h3>Vinícius Sousa e Silva</h3>
+          <div class="role">Clínica e prática</div>
+          <p>Graduado e pós-graduado em Direito e pós-graduado em Tecnologia da Informação, com mais de 20 anos de experiência em gestão pública.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PERGUNTAS -->
+<section id="faq">
+  <div class="wrap">
+    <div class="reveal center">
+      <span class="label">Perguntas frequentes</span>
+      <h2>Antes de conversar</h2>
+    </div>
+    <div class="faq reveal">
+      <details>
+        <summary>Preciso saber programar?</summary>
+        <p>Não. Nos treinamentos e na mentoria não há código. Nas implementações, a parte técnica fica com a gente — a sua equipe aprende a usar e a conferir.</p>
+      </details>
+      <details>
+        <summary>Com quais ferramentas de IA vocês trabalham?</summary>
+        <p>Escolhemos a ferramenta pela capacidade, pela conexão com o que você já usa e pelo nível de autonomia necessário — não pela fama. Na maioria dos casos, uma ferramenta generalista bem configurada resolve.</p>
+      </details>
+      <details>
+        <summary>E os dados sigilosos da minha empresa ou do meu órgão?</summary>
+        <p>Seguimos o semáforo do sigilo: dado identificável de terceiros ou informação sigilosa não entra em ferramenta externa. Quando é preciso trabalhar com documentos sensíveis, usamos anonimização — como faz o Nexpra.</p>
+      </details>
+      <details>
+        <summary>Como funciona uma implementação?</summary>
+        <p>Começa com uma consultoria para entender as tarefas reais e medir o tempo de hoje. Depois desenhamos e montamos os assistentes ou automações, treinamos a equipe e medimos o antes → depois.</p>
+      </details>
+      <details>
+        <summary>Vocês atendem órgãos públicos?</summary>
+        <p>Sim. Fazemos treinamentos para equipes pequenas e grandes, públicas ou privadas. Mais de 200 servidores públicos já foram treinados no nosso método.</p>
+      </details>
+      <details>
+        <summary>Quanto custa?</summary>
+        <p>Depende do escopo: tamanho da equipe, número de tarefas e integrações. Conte o que você precisa pelo WhatsApp ou pelo formulário que mandamos uma proposta.</p>
+      </details>
+      <details>
+        <summary>Quando abre a próxima turma da mentoria?</summary>
+        <p>A lista de espera está aberta. Quem está nela recebe o aviso primeiro, com datas e condições da próxima turma.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- CONTATO -->
+<section id="contato" style="background:var(--paper-2)">
+  <div class="wrap contact">
+    <div class="reveal">
+      <span class="label">Contato</span>
+      <h2>Vamos conversar sobre o seu caso</h2>
+      <p class="lead">Conte o que você quer resolver com IA. Respondemos pelo WhatsApp ou por e-mail.</p>
+      <div class="channels">
+        <a class="channel" data-wa href="https://wa.me/5585997395183" target="_blank" rel="noopener">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="var(--green)" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.4 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.5.5c-.2.2-.3.4-.1.7.2.3.8 1.4 1.8 2.2 1.2 1 2.2 1.4 2.5 1.5.3.2.5.1.7-.1l.9-1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.4.1.1.1.7-.1 1.4Z"/></svg>
+          <span>WhatsApp<small>(85) 99739-5183</small></span>
+        </a>
+        <a class="channel" href="mailto:suporte@usinadotempo.com.br">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--coral)" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+          <span>E-mail<small>suporte@usinadotempo.com.br</small></span>
+        </a>
+        <a class="channel" href="https://instagram.com/usinadotempo" target="_blank" rel="noopener">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>
+          <span>Instagram<small>@usinadotempo</small></span>
+        </a>
+      </div>
+    </div>
+
+    <div class="form reveal">
+      <form id="leadForm" novalidate>
+        <h3>Peça uma proposta</h3>
+        <p class="sub">Leva menos de um minuto.</p>
+        <div class="f-grid">
+          <div class="full"><label for="fName">Nome</label><input id="fName" name="name" autocomplete="name" required maxlength="120"></div>
+          <div><label for="fPhone">WhatsApp (com DDD)</label><input id="fPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(85) 99999-9999" maxlength="40"></div>
+          <div><label for="fEmail">E-mail</label><input id="fEmail" name="email" type="email" autocomplete="email" maxlength="200"></div>
+          <div class="full"><label for="fCompany">Empresa ou órgão (opcional)</label><input id="fCompany" name="company" autocomplete="organization" maxlength="160"></div>
+          <div class="full">
+            <label for="fInterest">O que você procura</label>
+            <select id="fInterest" name="interest">
+              <option value="implementacao">Automação com IA</option>
+              <option value="assistentes">Assistentes especializados para a empresa</option>
+              <option value="marketing">Marketing e vendas com IA</option>
+              <option value="consultoria">Consultoria em IA</option>
+              <option value="treinamento">Treinamento para equipe</option>
+              <option value="mentoria">Mentoria Regente (lista de espera)</option>
+              <option value="tracking">Usina Tracking</option>
+              <option value="outro">Outro assunto</option>
+            </select>
+          </div>
+          <div class="full"><label for="fMsg">Conte rapidamente o seu caso (opcional)</label><textarea id="fMsg" name="message" maxlength="2000" placeholder="Ex.: equipe de 12 pessoas, queremos usar IA nas respostas a clientes…"></textarea></div>
+        </div>
+        <input class="hp" id="fHp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button class="btn btn-main" type="submit" id="fBtn">Enviar</button>
+        <div class="f-err" id="fErr" role="alert"></div>
+        <p class="legal">Usamos seus dados só para responder ao seu contato. Veja a <a href="/privacidade">Política de Privacidade</a>.</p>
+      </form>
+      <div class="f-done" id="fDone" role="status">
+        <h3>Recebido! 🙌</h3>
+        <p>Vamos responder em breve. Se preferir adiantar, chame a gente no WhatsApp.</p>
+        <div class="cta-row" style="justify-content:center"><a class="btn btn-wa" data-wa href="https://wa.me/5585997395183" target="_blank" rel="noopener">Falar no WhatsApp</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="ft-grid">
+      <div>
+        <img class="logo" src="/assets/usina-brand/logo-color-text-white.png" alt="Usina do Tempo">
+        <p>Inteligência artificial com método: implementação, consultoria, mentoria e treinamentos.</p>
+        <img src="/kommo-badge.png" alt="Kommo Partner" style="height:40px;margin-top:18px">
+      </div>
+      <div>
+        <h4>Serviços</h4>
+        <ul>
+          <li><a href="#servicos">Automação e assistentes</a></li>
+          <li><a href="#servicos">Marketing e vendas com IA</a></li>
+          <li><a href="#servicos">Consultoria e treinamentos</a></li>
+          <li><a href="#mentoria">Mentoria Regente</a></li>
+          <li><a href="#tracking">Usina Tracking</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Contato</h4>
+        <ul>
+          <li><a data-wa href="https://wa.me/5585997395183" target="_blank" rel="noopener">WhatsApp (85) 99739-5183</a></li>
+          <li><a href="mailto:suporte@usinadotempo.com.br">suporte@usinadotempo.com.br</a></li>
+          <li><a href="https://instagram.com/usinadotempo" target="_blank" rel="noopener">@usinadotempo</a></li>
+          <li><a href="https://app.usinadotempo.com.br/app/">Entrar na plataforma</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Legal</h4>
+        <ul>
+          <li><a href="/privacidade">Política de Privacidade</a></li>
+          <li><a href="/termos">Termos de Uso</a></li>
+          <li><a href="/cookies">Política de Cookies</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="ft-bottom">
+      <span>© <span id="yr"></span> Usina do Tempo Marketing Ltda · CNPJ 59.267.749/0001-42</span>
+      <a href="#inicio">Voltar ao topo ↑</a>
+    </div>
+  </div>
+</footer>
+
+<a class="wa-float" data-wa href="https://wa.me/5585997395183" target="_blank" rel="noopener" aria-label="Falar no WhatsApp">
+  <svg width="30" height="30" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.4 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.5.5c-.2.2-.3.4-.1.7.2.3.8 1.4 1.8 2.2 1.2 1 2.2 1.4 2.5 1.5.3.2.5.1.7-.1l.9-1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.4.1.1.1.7-.1 1.4Z"/></svg>
+</a>
+
+<!-- Tracking unificado (Pixel + GA4 + Google Ads + /tracker), igual à LP. -->
+<script src="/track.js" async></script>
+<script>
+(function(){
+  "use strict";
+  var WA_TEXT = "Olá! Vim pelo site da Usina do Tempo e quero conversar sobre IA.";
+  var startedAt = Date.now();
+  function $(id){ return document.getElementById(id); }
+
+  /* WhatsApp com mensagem pronta + evento Contact (Pixel/GA4/servidor) */
+  document.querySelectorAll("[data-wa]").forEach(function(a){
+    a.href = "https://wa.me/5585997395183?text=" + encodeURIComponent(WA_TEXT);
+    a.addEventListener("click", function(){ try{ window.USINATRK && USINATRK.track("Contact", {}).catch(function(){}); }catch(e){} });
+  });
+
+  /* topo e menu */
+  var top = $("top");
+  function onScroll(){ top.classList.toggle("scrolled", window.scrollY > 30); }
+  window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
+  var menu = $("menu"), burger = $("burger");
+  burger.addEventListener("click", function(){
+    var open = menu.classList.toggle("open");
+    burger.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  menu.querySelectorAll("a").forEach(function(a){ a.addEventListener("click", function(){ menu.classList.remove("open"); burger.setAttribute("aria-expanded","false"); }); });
+
+  /* entrada suave + barras da medição */
+  var io = new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if (!e.isIntersecting) return;
+      e.target.classList.add("in");
+      if (e.target.id === "measure") e.target.querySelectorAll(".bar i").forEach(function(b){ b.style.width = b.dataset.w + "%"; });
+      io.unobserve(e.target);
+    });
+  }, { threshold: .15, rootMargin: "0px 0px -40px 0px" });
+  document.querySelectorAll(".reveal").forEach(function(el){ io.observe(el); });
+
+  /* botões de interesse → formulário já com o assunto escolhido */
+  document.querySelectorAll("[data-interest]").forEach(function(b){
+    b.addEventListener("click", function(){
+      $("fInterest").value = b.dataset.interest;
+      $("contato").scrollIntoView({ behavior: "smooth" });
+      setTimeout(function(){ $("fName").focus({ preventScroll: true }); }, 600);
+    });
+  });
+
+  /* formulário */
+  function attribution(){
+    var q = new URLSearchParams(location.search);
+    return {
+      utm_source: q.get("utm_source") || "", utm_medium: q.get("utm_medium") || "",
+      utm_campaign: q.get("utm_campaign") || "", utm_content: q.get("utm_content") || "",
+      referrer: document.referrer || ""
+    };
+  }
+  $("leadForm").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var err = $("fErr"); err.style.display = "none";
+    var name = $("fName").value.trim(), phone = $("fPhone").value.trim(), email = $("fEmail").value.trim();
+    if (!name){ err.textContent = "Informe seu nome."; err.style.display = "block"; $("fName").focus(); return; }
+    if (phone.replace(/\D/g, "").length < 10 && !email){ err.textContent = "Informe um WhatsApp com DDD ou um e-mail para respondermos."; err.style.display = "block"; $("fPhone").focus(); return; }
+    var btn = $("fBtn"); btn.disabled = true; btn.textContent = "Enviando…";
+    var payload = Object.assign({
+      name: name, phone: phone, email: email, company: $("fCompany").value.trim(),
+      interest: $("fInterest").value, message: $("fMsg").value.trim(),
+      hp: $("fHp").value, elapsed_ms: Date.now() - startedAt
+    }, attribution());
+    fetch("/api/site/lead", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
+      .then(function(r){ return r.json().then(function(j){ return { ok: r.ok, j: j }; }); })
+      .then(function(res){
+        if (res.ok && res.j && res.j.ok){
+          var parts = name.split(/\s+/);
+          try{ window.USINATRK && USINATRK.track("Lead", { em: email, ph: phone, fn: parts[0] || "", ln: parts.slice(1).join(" ") }).catch(function(){}); }catch(e){}
+          $("leadForm").style.display = "none"; $("fDone").style.display = "block";
+          return;
+        }
+        throw new Error((res.j && res.j.error) || "Não consegui enviar agora.");
+      })
+      .catch(function(e){
+        btn.disabled = false; btn.textContent = "Enviar";
+        err.textContent = (e && e.message ? e.message : "Falha de conexão.") + " Se preferir, chame no WhatsApp.";
+        err.style.display = "block";
+      });
+  });
+
+  $("yr").textContent = new Date().getFullYear();
+})();
+</script>
+</body>
+</html>

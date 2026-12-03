@@ -7,7 +7,7 @@
   "main": "index.js",
   "compatibility_date": "2026-11-01",
   "triggers": {
-    "crons": ["5 * * * *"]
+    "crons": ["*/15 * * * *"]
   },
   "vars": {
     "PLATFORM_URL": "https://app.usinadotempo.com.br"

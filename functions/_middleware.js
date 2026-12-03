@@ -1,19 +1,23 @@
 import { resolveHost } from './_lib/workspace.js';
 
-// Hosts que servem a landing de VENDA do produto Usina Tracking (não é LP
-// de tenant — é a Usina vendendo o próprio produto). Nesses hosts o "/"
-// renderiza marketing/lp-usina-tracking/index.html; /assets/* e
-// /api/booking/* caem direto (sem o trabalho de cookie de tracking).
-const MARKETING_HOSTS = new Set(['lp.usinadotempo.com.br']);
-
-// URLs limpas servidas no host de marketing → arquivo estático na pasta da LP.
-const MARKETING_DIR = '/marketing/lp-usina-tracking';
-const MARKETING_PAGES = {
-  '/': 'index.html',
-  '/privacidade': 'privacidade.html',
-  '/termos': 'termos.html',
-  '/cookies': 'cookies.html',
+// Páginas de marketing da própria Usina (não são LPs de tenant). Por host,
+// URL limpa → arquivo estático; o resto (/assets/*, /api/*, /track.js,
+// /tracker) cai direto, sem o trabalho de cookie de tracking.
+//   lp.usinadotempo.com.br → venda do produto Usina Tracking
+//   usinadotempo.com.br    → site principal (IA: implementação, consultoria,
+//                            mentoria, treinamentos + seção do Usina Tracking)
+const LEGAL_PAGES = {
+  '/privacidade': '/marketing/lp-usina-tracking/privacidade.html',
+  '/termos': '/marketing/lp-usina-tracking/termos.html',
+  '/cookies': '/marketing/lp-usina-tracking/cookies.html',
 };
+const MARKETING_SITES = {
+  'lp.usinadotempo.com.br': { '/': '/marketing/lp-usina-tracking/index.html', ...LEGAL_PAGES },
+  'usinadotempo.com.br': { '/': '/marketing/site-usina/index.html', ...LEGAL_PAGES },
+};
+// Endereços alternativos: redirecionam (301) para o principal, mantendo
+// caminho e UTMs — um endereço só para busca, cookies e atribuição.
+const REDIRECT_HOSTS = { 'www.usinadotempo.com.br': 'usinadotempo.com.br' };
 
 // --- Cabeçalhos de segurança (auditoria 2026-05, OWASP A02/A05) -------------
 // Aplicados a TODA resposta (estático + Functions) — o arquivo _headers do
@@ -134,13 +138,19 @@ export async function onRequest(context) {
   if (reqHost === APP_HOST && url.pathname === '/') {
     return withSec(new Response(null, { status: 302, headers: { Location: '/app/' } }));
   }
-  if (MARKETING_HOSTS.has(reqHost)) {
+  if (REDIRECT_HOSTS[reqHost]) {
+    const to = new URL(url);
+    to.host = REDIRECT_HOSTS[reqHost];
+    return withSec(new Response(null, { status: 301, headers: { Location: to.toString() } }));
+  }
+  const marketingPages = MARKETING_SITES[reqHost];
+  if (marketingPages) {
     // Normaliza: "" → "/", remove barra final ("/termos/" → "/termos").
     let p = url.pathname || '/';
     if (p.length > 1 && p.endsWith('/')) p = p.slice(0, -1);
-    const file = MARKETING_PAGES[p === '' ? '/' : p];
+    const file = marketingPages[p === '' ? '/' : p];
     if (file) {
-      const assetReq = new Request(new URL(`${MARKETING_DIR}/${file}`, url), request);
+      const assetReq = new Request(new URL(file, url), request);
       if (env.ASSETS && typeof env.ASSETS.fetch === 'function') {
         return withSec(await env.ASSETS.fetch(assetReq));
       }

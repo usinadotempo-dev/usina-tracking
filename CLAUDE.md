@@ -21,6 +21,12 @@ parcialmente desatualizado — o plano vivo é `docs/plano-unificacao.md`.
   **Sempre aplicar a migration ANTES do push** do código que usa as colunas novas
   (em 2026-11-01 a ordem invertida da 0045 derrubou o app inteiro). Ao entregar
   instruções de deploy, a migration vem como passo 1, separado.
+- **Sites de marketing da Usina** (`functions/_middleware.js` → `MARKETING_SITES`):
+  `lp.usinadotempo.com.br` = `marketing/lp-usina-tracking/` (venda do Usina Tracking);
+  `usinadotempo.com.br` = `marketing/site-usina/` (site principal: IA — implementação,
+  consultoria, mentoria, treinamentos); `www` redireciona 301 para o principal.
+  Formulário do site → `POST /api/site/lead` (CRM do workspace `usina-vendas` +
+  Telegram/e-mail). Pasta nova de marketing precisa entrar em `build/copy-static.mjs`.
 - **IA (Claude):** `functions/_lib/claude.js` — secret `ANTHROPIC_API_KEY` no Pages,
   modelo em `CLAUDE_MODEL` (padrão `claude-opus-5-5`). Toda geração é registrada em
   `studio_generations` (tokens) e limitada por workspace/dia.

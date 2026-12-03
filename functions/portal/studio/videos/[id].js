@@ -6,6 +6,7 @@
 import { jsonError, jsonOk } from '../../../_lib/auth.js';
 import { moduleAccess } from '../../../_lib/module-access.js';
 import { composeScript, packageWarnings, trackedLink } from '../../../_lib/studio.js';
+import { signedFileUrl, deleteStudioFile } from '../../../_lib/studio-files.js';
 
 const STATUSES = ['ideia', 'roteiro', 'embalagem', 'pronto', 'publicado'];
 const parse = (s) => { try { return s ? JSON.parse(s) : null; } catch { return null; } };
@@ -22,16 +23,34 @@ export async function onRequestGet(context) {
   const { v, auth, res } = await load(context, false);
   if (res) return res;
   const pkg = parse(v.package);
+  const seo = parse(v.seo);
   const link = trackedLink(context.env, v.short_code);
+  const { results: pubs } = await context.env.DB.prepare(
+    'SELECT id, platform, scheduled_at, status, external_url, error, updated_at FROM studio_publications WHERE video_id = ? ORDER BY created_at DESC'
+  ).bind(v.id).all();
+  const chosen = pkg?.pairs?.[pkg.chosen ?? pkg.recommended];
+  const { video_key, thumb_key, upload_key, upload_id, ...rest } = v;
   return jsonOk({
     can_manage: auth.canManage,
     video: {
-      ...v,
+      ...rest,
       script: parse(v.script),
       package: pkg ? { ...pkg, pairs: (pkg.pairs || []).map((p) => ({ ...p, warnings: packageWarnings(p) })) } : null,
-      seo: parse(v.seo),
+      seo,
+      has_video: !!video_key,
+      upload_pending: !!upload_id,
+      thumb_url: thumb_key ? await signedFileUrl(context.env, thumb_key, 6 * 3600) : null,
     },
     links: { youtube: `${link}?s=yt`, instagram: `${link}?s=ig` },
+    publications: pubs || [],
+    // Textos sugeridos para a publicação (a tela deixa editar).
+    defaults: {
+      title: chosen?.title || v.topic,
+      youtube_description: seo?.youtube?.description || `${link}?s=yt`,
+      instagram_caption: seo
+        ? `${seo.instagram.caption}\n\n${seo.instagram.hashtags.map((h) => `#${String(h).replace(/^#/, '')}`).join(' ')}`
+        : '',
+    },
   });
 }
 
@@ -84,6 +103,15 @@ export async function onRequestPatch(context) {
 export async function onRequestDelete(context) {
   const { v, res } = await load(context, true);
   if (res) return res;
-  await context.env.DB.prepare('DELETE FROM studio_videos WHERE id = ?').bind(v.id).run();
+  const { env } = context;
+  if (v.upload_key && v.upload_id && env.MEDIA) {
+    try { await env.MEDIA.resumeMultipartUpload(v.upload_key, v.upload_id).abort(); } catch { /* expirado */ }
+  }
+  await env.DB.batch([
+    env.DB.prepare("UPDATE studio_publications SET status = 'canceled' WHERE video_id = ? AND status = 'scheduled'").bind(v.id),
+    env.DB.prepare('DELETE FROM studio_videos WHERE id = ?').bind(v.id),
+  ]);
+  await deleteStudioFile(env, v.video_key);
+  await deleteStudioFile(env, v.thumb_key);
   return jsonOk({ ok: true });
 }
