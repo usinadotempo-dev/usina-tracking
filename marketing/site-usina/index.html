@@ -30,7 +30,8 @@
   *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:64px;background:var(--bg)}
   body{font-family:"Geist",system-ui,sans-serif;background:var(--bg);color:var(--tx);line-height:1.55;font-size:17px;overflow-x:hidden;-webkit-font-smoothing:antialiased}
-  h1,h2,h3,.display{font-family:"Geist",system-ui,sans-serif;letter-spacing:-.035em;line-height:1.02;font-weight:700}
+  h1,h2,h3,.display{font-family:"Geist",system-ui,sans-serif;letter-spacing:-.035em;line-height:1.06;font-weight:700;text-wrap:balance}
+  p,li{text-wrap:pretty}
   a{color:inherit;text-decoration:none}
   img{display:block;max-width:100%}
   .wrap{max-width:calc(var(--maxw) + 2 * var(--gutter));margin:0 auto;padding:0 var(--gutter)}
@@ -93,7 +94,7 @@
 
   /* ===== CENA: frase que acende palavra por palavra ===== */
   .scene{position:relative}
-  .sticky{position:sticky;top:0;height:100vh;display:flex;align-items:center;overflow:hidden}
+  .sticky{position:sticky;top:0;height:100vh;display:flex;align-items:center;overflow:hidden;padding-top:60px}
   .words{height:260vh}
   .words .statement{font-size:clamp(28px,4vw,54px);font-family:"Geist";font-weight:600;letter-spacing:-.03em;line-height:1.12;max-width:21ch}
   .words .statement .w{color:#2a2b30;transition:color .25s}
@@ -171,12 +172,16 @@
   .who-card .ex{margin-top:20px;padding-top:18px;border-top:1px solid var(--light-line);font-size:14.5px;color:#86868b}
 
   /* ===== mentoria: leque 3D ===== */
-  .mentor{height:300vh}
-  .mentor .sticky{flex-direction:column;justify-content:center;text-align:center}
-  .mentor .head{max-width:860px;margin:0 auto;padding:0 var(--gutter)}
+  .mentor{padding:170px 0 150px;text-align:center}
+  .mentor .head{max-width:820px;margin:0 auto}
   .mentor .sub{max-width:52ch;margin:18px auto 0}
-  .fan{position:relative;height:410px;width:100%;margin-top:44px;perspective:1600px}
-  .fmt{position:absolute;left:50%;top:0;width:min(330px,80vw);height:390px;margin-left:calc(min(330px,80vw) / -2);border-radius:var(--r);padding:34px;text-align:left;background:linear-gradient(165deg,#1a1b21,#0d0e12);border:1px solid var(--line-2);box-shadow:0 40px 80px rgba(0,0,0,.5);transform-style:preserve-3d;will-change:transform}
+  /* Leque 3D: os cartões chegam empilhados no centro e se abrem ao entrar na tela */
+  .fan{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:64px;perspective:1600px;text-align:left}
+  .fmt{position:relative;border-radius:var(--r);padding:36px;background:linear-gradient(165deg,#1a1b21,#0d0e12);border:1px solid var(--line-2);box-shadow:0 40px 80px rgba(0,0,0,.5);transition:transform 1.3s cubic-bezier(.16,1,.3,1),opacity 1s ease}
+  .fan:not(.open) .fmt:nth-child(1){transform:translateX(calc(100% + 24px)) rotateY(28deg) scale(.9);opacity:.5}
+  .fan:not(.open) .fmt:nth-child(2){transform:translateZ(60px) scale(.96)}
+  .fan:not(.open) .fmt:nth-child(3){transform:translateX(calc(-100% - 24px)) rotateY(-28deg) scale(.9);opacity:.5}
+  .fan .fmt:nth-child(2){z-index:2}
   .fmt.hl{background:linear-gradient(165deg,#2a1610,#120a08);border-color:rgba(220,74,48,.55)}
   .fmt .dur{font-family:"Geist Mono";font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--amber)}
   .fmt h3{font-size:24px;margin:14px 0 10px;letter-spacing:-.025em}
@@ -184,9 +189,9 @@
   .fmt ul{list-style:none;margin-top:16px;font-size:14.5px;color:#d2d2d7}
   .fmt li{padding-left:22px;position:relative;margin:8px 0}
   .fmt li::before{content:"✓";position:absolute;left:0;color:var(--teal);font-weight:700}
-  .mentor-cta{margin-top:30px;display:flex;flex-direction:column;align-items:center;gap:12px}
+  .mentor-cta{margin-top:48px;display:flex;flex-direction:column;align-items:center;gap:12px}
   .mentor-cta small{color:var(--tx-3);font-size:14px}
-  .deliv{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:0 auto;max-width:900px;padding:0 var(--gutter)}
+  .deliv{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:40px auto 0;max-width:880px}
   .chip{font-size:13.5px;padding:8px 14px;border-radius:999px;border:1px solid var(--line-2);color:var(--tx-2)}
 
   /* ===== Nexpra: mascaramento ao vivo ===== */
@@ -337,10 +342,9 @@
     .rail{flex-direction:column;transform:none!important}
     .svc{width:100%;height:auto;min-height:320px}
     .progress{display:none}
-    .mentor{height:auto}
-    .mentor .sticky{position:relative;height:auto;padding:110px 0}
-    .fan{height:auto;perspective:none;display:flex;flex-direction:column;align-items:center;gap:18px}
-    .fmt{position:relative;left:auto;margin:0;transform:none!important;height:auto}
+    .mentor{padding:120px 0 110px}
+    .fan{grid-template-columns:1fr;max-width:520px;margin-left:auto;margin-right:auto;perspective:none}
+    .fan .fmt{transform:none!important;opacity:1!important}
     .nexpra{height:auto}
     .nexpra .sticky{position:relative;height:auto;padding:110px 0}
     .doc{transform:none}
@@ -548,9 +552,9 @@
 </section>
 
 <!-- MENTORIA: leque 3D -->
-<section class="scene mentor" id="mentoria" data-scene="fan">
-  <div class="sticky">
-    <div class="head">
+<section class="mentor" id="mentoria">
+  <div class="wrap">
+    <div class="head rv">
       <div class="kicker" style="margin-bottom:16px">Mentoria Regente</div>
       <h2 class="h2">Sua equipe de assistentes de IA.<br><span class="grad">Eles fazem o pesado.</span></h2>
       <p class="sub">Turma pequena de propósito, encontros ao vivo e o seu caso real em aula. Sem programação e sem ferramenta técnica.</p>
@@ -590,15 +594,15 @@
         </ul>
       </div>
     </div>
-    <div class="mentor-cta">
+    <div class="deliv rv">
+      <span class="chip">Caderno de Conferência</span><span class="chip">Banco de Pedidos prontos</span><span class="chip">Mapa de Fontes Abertas da sua profissão</span><span class="chip">Gravações dos encontros</span><span class="chip">Comunidade da turma</span><span class="chip">Certificado</span>
+    </div>
+    <div class="mentor-cta rv">
       <button class="btn btn-main" data-interest="mentoria">Entrar na lista de espera</button>
       <small>Próximas turmas: quem está na lista recebe o aviso primeiro.</small>
     </div>
   </div>
 </section>
-<div class="deliv rv" style="padding-bottom:110px">
-  <span class="chip">Caderno de Conferência</span><span class="chip">Banco de Pedidos prontos</span><span class="chip">Mapa de Fontes Abertas da sua profissão</span><span class="chip">Gravações dos encontros</span><span class="chip">Comunidade da turma</span><span class="chip">Certificado</span>
-</div>
 
 <!-- NEXPRA: mascaramento ao vivo -->
 <section class="scene nexpra" id="nexpra" data-scene="mask">
@@ -902,8 +906,12 @@
   /* trilho de serviços */
   var rail = $("rail"), railProg = $("railProg");
 
-  /* leque da mentoria */
-  var fmts = document.querySelectorAll("#fan .fmt");
+  /* leque da mentoria: abre quando a seção entra na tela */
+  var fan = $("fan");
+  if (REDUCE) fan.classList.add("open");
+  else new IntersectionObserver(function(es, o){
+    if (es[0].isIntersecting){ setTimeout(function(){ fan.classList.add("open"); }, 150); o.disconnect(); }
+  }, { threshold: .35 }).observe(fan);
 
   /* fluxo do Tracking */
   var fpath = $("flowPath"), flen = fpath.getTotalLength(), fnodes = document.querySelectorAll("#flow .node");
@@ -952,17 +960,6 @@
       rail.style.transform = "translate3d(" + (-rp * Math.max(0, max)) + "px,0,0)";
       railProg.style.width = (rp * 100) + "%";
     } else { rail.style.transform = ""; }
-
-    /* leque 3D da mentoria */
-    if (isDesktop() && !REDUCE){
-      var fp = ease(clamp(sceneP($("mentoria")) * 1.4, 0, 1));
-      var spread = Math.min(390, innerWidth * .28);
-      fmts.forEach(function(c, i){
-        var k = i - 1;
-        c.style.transform = "translateX(" + (k * spread * fp) + "px) translateZ(" + (-Math.abs(k) * 120 * fp + (k === 0 ? 60 * fp : 0)) + "px) rotateY(" + (-k * 16 * fp) + "deg) rotateZ(" + (k * (1 - fp) * 5) + "deg) translateY(" + (Math.abs(k) * (1 - fp) * 12) + "px)";
-        c.style.zIndex = k === 0 ? 3 : 2;
-      });
-    } else { fmts.forEach(function(c){ c.style.transform = ""; }); }
 
     /* Nexpra: mascara um dado por vez */
     var np = REDUCE ? 1 : (isDesktop() ? sceneP($("nexpra")) : viewP($("nexpra")));
